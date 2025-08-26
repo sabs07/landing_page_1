@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BPF-ONE - Advanced Authentication Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="js/api-client.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --neon-blue: #00d4ff;
+            --neon-purple: #8b5cf6;
+            --neon-green: #00ff88;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Urbanist', sans-serif;
+            background: var(--secondary-gradient);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Advanced Background Effects */
+        .quantum-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .quantum-particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            animation: quantumFloat 20s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes quantumFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(0) scale(0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) translateX(20px) scale(1) rotate(90deg);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateY(50vh) translateX(-30px) scale(1.5) rotate(180deg);
+            }
+            90% {
+                opacity: 1;
+                transform: translateY(10vh) translateX(10px) scale(1) rotate(270deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-10vh) translateX(0) scale(0) rotate(360deg);
+            }
+        }
+
+        /* Neural Network Background */
+        .neural-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(0, 255, 136, 0.1) 0%, transparent 50%);
+            z-index: 2;
+            animation: neuralPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes neuralPulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        /* Holographic Scan Lines */
+        .holo-scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                transparent 50%,
+                rgba(0, 212, 255, 0.03) 50%,
+                rgba(0, 212, 255, 0.03) 52%,
+                transparent 52%
+            );
+            background-size: 100% 4px;
+            z-index: 3;
+            animation: scanlines 0.1s linear infinite;
+        }
+
+        @keyframes scanlines {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 4px; }
+        }
+
+        /* Main Login Container */
+        .login-portal {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .auth-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: containerEntrance 1.5s ease-out;
+        }
+
+        @keyframes containerEntrance {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+                filter: blur(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: -100%; }
+        }
+
+        /* Logo Section */
+        .quantum-logo {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .logo-text {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple), var(--neon-green));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: logoGradient 4s ease-in-out infinite, logoFloat 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            position: relative;
+        }
+
+        .logo-accent {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            margin-left: 0.5rem;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+            animation: accentPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes logoGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes accentPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(102, 126, 234, 0.8); }
+        }
+
+        .portal-title {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            opacity: 0;
+            animation: titleFadeIn 2s ease-out 0.5s forwards;
+        }
+
+        @keyframes titleFadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Form Styles */
+        .auth-form {
+            position: relative;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .floating-label {
+            position: absolute;
+            top: 50%;
+            left: 3rem;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1.2rem 1rem 1.2rem 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 0 20px rgba(0, 212, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-field:focus + .floating-label,
+        .input-field:not(:placeholder-shown) + .floating-label {
+            top: -10px;
+            left: 1rem;
+            font-size: 0.8rem;
+            color: var(--neon-blue);
+            background: var(--secondary-gradient);
+            padding: 0 0.5rem;
+            border-radius: 5px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus ~ .input-icon {
+            color: var(--neon-blue);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Biometric Scanner Effect */
+        .biometric-scanner {
+            position: relative;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .scanner-circle {
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--neon-green);
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            animation: scannerRotate 3s linear infinite;
+        }
+
+        @keyframes scannerRotate {
+            0% { transform: rotate(0deg); border-color: var(--neon-green); }
+            33% { border-color: var(--neon-blue); }
+            66% { border-color: var(--neon-purple); }
+            100% { transform: rotate(360deg); border-color: var(--neon-green); }
+        }
+
+        .scanner-circle::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60%;
+            height: 60%;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: innerPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes innerPulse {
+            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .scanner-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: var(--neon-green);
+            animation: iconGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes iconGlow {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; text-shadow: 0 0 15px currentColor; }
+        }
+
+        .scanner-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            animation: textPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Login Button */
+        .quantum-button {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            margin-top: 2rem;
+        }
+
+        .quantum-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .quantum-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .quantum-button:hover::before {
+            left: 100%;
+        }
+
+        .quantum-button:active {
+            transform: translateY(-1px);
+        }
+
+        /* Loading Animation */
+        .loading-state {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .loading-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: loadingBounce 1.4s ease-in-out infinite both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes loadingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Security Features */
+        .security-indicators {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .security-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+        }
+
+        .security-icon {
+            color: var(--neon-green);
+            animation: securityPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes securityPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .auth-container {
+                padding: 2rem 1.5rem;
+                margin: 1rem;
+            }
+
+            .logo-text {
+                font-size: 2.5rem;
+            }
+
+            .logo-accent {
+                font-size: 1.2rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .logo-text {
+                font-size: 2rem;
+            }
+
+            .input-field {
+                padding: 1rem 0.8rem 1rem 2.5rem;
+            }
+
+            .floating-label {
+                left: 2.5rem;
+            }
+
+            .input-icon {
+                left: 0.8rem;
+            }
+        }
+
+        /* Advanced Particle System */
+        .quantum-particle.type-1 {
+            background: var(--neon-blue);
+            animation-duration: 18s;
+        }
+
+        .quantum-particle.type-2 {
+            background: var(--neon-purple);
+            animation-duration: 22s;
+            animation-delay: -5s;
+        }
+
+        .quantum-particle.type-3 {
+            background: var(--neon-green);
+            animation-duration: 25s;
+            animation-delay: -10s;
+        }
+
+        /* Data Stream Effects */
+        .data-stream {
+            position: absolute;
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, transparent, var(--neon-blue), transparent);
+            animation: dataFlow 4s ease-in-out infinite;
+        }
+
+        @keyframes dataFlow {
+            0% { opacity: 0; transform: translateY(-20px); }
+            50% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        /* Success Animation */
+        .success-checkmark {
+            display: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--neon-green);
+            margin: 1rem auto;
+            position: relative;
+            animation: successPop 0.6s ease-out;
+        }
+
+        .success-checkmark::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Quantum Background Effects -->
+    <div class="quantum-bg" id="quantumBg"></div>
+    <div class="neural-grid"></div>
+    <div class="holo-scanlines"></div>
+
+    <!-- Main Login Portal -->
+    <div class="login-portal">
+        <div class="auth-container">
+            <!-- Quantum Logo -->
+            <div class="quantum-logo">
+                <div class="logo-text">
+                    BPF<span class="logo-accent">ONE</span>
+                </div>
+                <div class="portal-title">Advanced Authentication Portal</div>
+            </div>
+
+            <!-- Authentication Form -->
+            <form class="auth-form" id="authForm">
+                <!-- Username Field -->
+                <div class="input-group">
+                    <input type="text" class="input-field" id="username" placeholder=" " required>
+                    <label class="floating-label" for="username">Enter Username</label>
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+
+                <!-- Password Field -->
+                <div class="input-group">
+                    <input type="password" class="input-field" id="password" placeholder=" " required>
+                    <label class="floating-label" for="password">Enter Password</label>
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+
+                <!-- Biometric Scanner -->
+                <div class="biometric-scanner">
+                    <div class="scanner-circle">
+                        <i class="fas fa-fingerprint scanner-icon"></i>
+                    </div>
+                    <div class="scanner-text">Biometric Authentication Ready</div>
+                </div>
+
+                <!-- Quantum Login Button -->
+                <button type="submit" class="quantum-button" id="loginBtn">
+                    <span class="btn-text">Access Quantum Portal</span>
+                    <div class="loading-state">
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                    </div>
+                </button>
+
+                <!-- Success Animation -->
+                <div class="success-checkmark" id="successCheck"></div>
+            </form>
+
+            <!-- Security Indicators -->
+            <div class="security-indicators">
+                <div class="security-item">
+                    <i class="fas fa-shield-alt security-icon"></i>
+                    <span>256-bit Encryption</span>
+                </div>
+                <div class="security-item">
+                    <i class="fas fa-eye-slash security-icon"></i>
+                    <span>Zero-Log Policy</span>
+                </div>
+                <div class="security-item">
+                    <i class="fas fa-microchip security-icon"></i>
+                    <span>Quantum Secure</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quantum Particle System
+        function createQuantumParticles() {
+            const quantumBg = document.getElementById('quantumBg');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = `quantum-particle type-${(i % 3) + 1}`;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                quantumBg.appendChild(particle);
+            }
+        }
+
+        // Enhanced Form Interactions
+        function initializeFormEffects() {
+            const inputFields = document.querySelectorAll('.input-field');
+            
+            inputFields.forEach(field => {
+                // Focus effects
+                field.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                    createFieldParticles(this.parentElement);
+                });
+
+                field.addEventListener('blur', function() {
+                    if (!this.value) {
+                        this.parentElement.classList.remove('focused');
+                    }
+                });
+
+                // Typing effects
+                field.addEventListener('input', function() {
+                    if (Math.random() > 0.7) { // 30% chance
+                        createTypingEffect(this);
+                    }
+                });
+            });
+        }
+
+        // Create particle effects for input fields
+        function createFieldParticles(container) {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.style.position = 'absolute';
+                    particle.style.width = '3px';
+                    particle.style.height = '3px';
+                    particle.style.background = '#00d4ff';
+                    particle.style.borderRadius = '50%';
+                    particle.style.pointerEvents = 'none';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = '50%';
+                    particle.style.animation = 'fieldParticle 1s ease-out forwards';
+                    
+                    container.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        container.removeChild(particle);
+                    }, 1000);
+                }, i * 100);
+            }
+
+            // Add particle animation
+            if (!document.querySelector('#fieldParticleStyles')) {
+                const style = document.createElement('style');
+                style.id = 'fieldParticleStyles';
+                style.textContent = `
+                    @keyframes fieldParticle {
+                        0% { opacity: 1; transform: translateY(0) scale(1); }
+                        100% { opacity: 0; transform: translateY(-20px) scale(0); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Typing effect
+        function createTypingEffect(field) {
+            field.style.transform = 'scale(1.02)';
+            field.style.boxShadow = '0 0 25px rgba(0, 212, 255, 0.4)';
+            
+            setTimeout(() => {
+                field.style.transform = '';
+                field.style.boxShadow = '';
+            }, 150);
+        }
+
+        // Advanced Login Process
+        function initializeLoginProcess() {
+            const form = document.getElementById('authForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const btnText = loginBtn.querySelector('.btn-text');
+            const loadingState = loginBtn.querySelector('.loading-state');
+            const successCheck = document.getElementById('successCheck');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Start loading animation
+                btnText.style.display = 'none';
+                loadingState.style.display = 'flex';
+                loginBtn.style.background = 'linear-gradient(135deg, #1e293b 0%, #334155 100%)';
+                
+                // Biometric scanning simulation
+                await simulateBiometricScan();
+                
+                // Quantum processing simulation
+                await simulateQuantumProcessing();
+                
+                // Success animation
+                showSuccessAnimation();
+                
+                // Redirect after animation
+                setTimeout(() => {
+                    window.location.href = 'http://localhost:8081/index.html';
+                }, 2000);
+            });
+        }
+
+        // Biometric Scan Simulation
+        async function simulateBiometricScan() {
+            const scannerCircle = document.querySelector('.scanner-circle');
+            const scannerText = document.querySelector('.scanner-text');
+            const scannerIcon = document.querySelector('.scanner-icon');
+            
+            scannerText.textContent = 'Scanning biometric data...';
+            scannerIcon.className = 'fas fa-search scanner-icon';
+            scannerCircle.style.borderColor = '#00d4ff';
+            scannerCircle.style.animationDuration = '0.5s';
+            
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            scannerText.textContent = 'Biometric verified ✓';
+            scannerIcon.className = 'fas fa-check scanner-icon';
+            scannerCircle.style.borderColor = '#00ff88';
+        }
+
+        // Quantum Processing Simulation
+        async function simulateQuantumProcessing() {
+            const container = document.querySelector('.auth-container');
+            
+            // Add quantum effects
+            container.style.animation = 'quantumProcess 1s ease-in-out';
+            
+            if (!document.querySelector('#quantumProcessStyles')) {
+                const style = document.createElement('style');
+                style.id = 'quantumProcessStyles';
+                style.textContent = `
+                    @keyframes quantumProcess {
+                        0%, 100% { transform: scale(1); filter: hue-rotate(0deg); }
+                        50% { transform: scale(1.02); filter: hue-rotate(180deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+
+        // Success Animation
+        function showSuccessAnimation() {
+            const loginBtn = document.getElementById('loginBtn');
+            const loadingState = loginBtn.querySelector('.loading-state');
+            const successCheck = document.getElementById('successCheck');
+            
+            loadingState.style.display = 'none';
+            successCheck.style.display = 'block';
+            loginBtn.style.background = 'linear-gradient(135deg, #00ff88 0%, #00d4ff 100%)';
+            
+            // Whole container success effect
+            const container = document.querySelector('.auth-container');
+            container.style.boxShadow = '0 25px 50px rgba(0, 255, 136, 0.3)';
+            container.style.borderColor = '#00ff88';
+        }
+
+        // Advanced Hover Effects
+        function initializeHoverEffects() {
+            const container = document.querySelector('.auth-container');
+            
+            container.addEventListener('mousemove', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const deltaX = (x - centerX) / centerX;
+                const deltaY = (y - centerY) / centerY;
+                
+                this.style.transform = `perspective(1000px) rotateY(${deltaX * 5}deg) rotateX(${-deltaY * 5}deg)`;
+            });
+            
+            container.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+            });
+        }
+
+        // Data Stream Effects
+        function createDataStreams() {
+            const container = document.querySelector('.auth-container');
+            
+            setInterval(() => {
+                const stream = document.createElement('div');
+                stream.className = 'data-stream';
+                stream.style.left = Math.random() * 100 + '%';
+                stream.style.top = '0';
+                
+                container.appendChild(stream);
+                
+                setTimeout(() => {
+                    if (container.contains(stream)) {
+                        container.removeChild(stream);
+                    }
+                }, 4000);
+            }, 2000);
+        }
+
+        // Neural Network Pulse Effect
+        function createNeuralPulse() {
+            setInterval(() => {
+                const neuralGrid = document.querySelector('.neural-grid');
+                neuralGrid.style.animation = 'none';
+                neuralGrid.offsetHeight; // Trigger reflow
+                neuralGrid.style.animation = 'neuralPulse 8s ease-in-out infinite';
+            }, 8000);
+        }
+
+        // Initialize all effects
+        function initializeQuantumLogin() {
+            createQuantumParticles();
+            initializeFormEffects();
+            initializeLoginProcess();
+            initializeHoverEffects();
+            createDataStreams();
+            createNeuralPulse();
+        }
+
+        // Start the quantum experience
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initializeQuantumLogin, 500);
+        });
+
+        // Performance optimization
+        window.addEventListener('blur', function() {
+            document.querySelectorAll('.quantum-particle').forEach(p => {
+                p.style.animationPlayState = 'paused';
+            });
+        });
+
+        window.addEventListener('focus', function() {
+            document.querySelectorAll('.quantum-particle').forEach(p => {
+                p.style.animationPlayState = 'running';
+            });
+        });
+    </script>
+</body>
+</html>

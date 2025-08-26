@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BPF-ONE - Advanced Business Process Framework</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #0B1131;
+            --accent-color: #667eea;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #dc2626;
+            --light-bg: #EFF3F6;
+            --text-primary: #1a202c;
+            --text-secondary: #6b7280;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Urbanist', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary-color);
+            text-decoration: none;
+        }
+
+        .nav-logo .logo-accent {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            margin-left: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .cta-button {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 0 4rem;
+            background: var(--gradient-primary);
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(255,255,255,0.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="200" cy="200" r="150" fill="url(%23a)"/><circle cx="800" cy="300" r="100" fill="url(%23a)"/><circle cx="400" cy="700" r="200" fill="url(%23a)"/></svg>');
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        /* Office Environment Background */
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.12;
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(0.5px) brightness(1.2) contrast(0.8);
+        }
+
+        /* Enhanced Particle System */
+        .hero-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tech-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: techFloat 15s linear infinite;
+        }
+
+        @keyframes techFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(0) scale(0);
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) translateX(10px) scale(1);
+            }
+            90% {
+                opacity: 1;
+                transform: translateY(10vh) translateX(-10px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-10vh) translateX(0) scale(0);
+            }
+        }
+
+        .data-stream {
+            position: absolute;
+            width: 2px;
+            height: 50px;
+            background: linear-gradient(to bottom, transparent, #3b82f6, transparent);
+            animation: dataStreamFlow 3s ease-in-out infinite;
+        }
+
+        @keyframes dataStreamFlow {
+            0% { opacity: 0; transform: translateY(-20px); }
+            50% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-content {
+            animation: fadeInLeft 1s ease-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            font-weight: 400;
+        }
+
+        .hero-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .hero-feature i {
+            margin-right: 0.5rem;
+            color: #fbbf24;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary-color);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            padding: 1rem 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .hero-visual {
+            animation: fadeInRight 1s ease-out 0.3s both;
+            position: relative;
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .dashboard-preview {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-header {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .preview-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f57; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #28ca42; }
+
+        .preview-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .preview-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .preview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .preview-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .preview-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 0;
+            background: white;
+            position: relative;
+        }
+
+        /* Subtle office meeting room background */
+        .features::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.08;
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(1px) brightness(1.1) grayscale(20%);
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #f1f5f9;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInScale 0.8s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .feature-icon::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: var(--gradient-primary);
+            border-radius: 25px;
+            z-index: -1;
+            opacity: 0.2;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.05); }
+        }
+
+        .feature-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-highlights {
+            list-style: none;
+        }
+
+        .feature-highlights li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .feature-highlights li::before {
+            content: '✓';
+            background: var(--success-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.8rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* AI Features Section */
+        .ai-features {
+            padding: 6rem 0;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-features::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="b" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(59,130,246,0.1)"/><stop offset="100%" stop-color="rgba(59,130,246,0)"/></radialGradient></defs><circle cx="100" cy="100" r="200" fill="url(%23b)"/><circle cx="900" cy="200" r="150" fill="url(%23b)"/><circle cx="200" cy="800" r="180" fill="url(%23b)"/></svg>');
+            opacity: 0.8;
+            animation: float 25s ease-in-out infinite;
+        }
+
+        /* Neural Network Animation */
+        .neural-network {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .neural-node {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: neuralPulse 3s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+        }
+
+        @keyframes neuralPulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .neural-connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.6), transparent);
+            animation: dataFlow 4s linear infinite;
+        }
+
+        @keyframes dataFlow {
+            0% { opacity: 0; width: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; width: 100%; }
+        }
+
+        /* Matrix Rain Effect */
+        .matrix-rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .matrix-column {
+            position: absolute;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            animation: matrixFall 10s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes matrixFall {
+            0% { transform: translateY(-100vh); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        .ai-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .ai-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .ai-content {
+            animation: fadeInLeft 1s ease-out;
+            color: white;
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-badge i {
+            margin-right: 0.5rem;
+        }
+
+        .ai-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            text-shadow: 0 2px 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .ai-description {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .ai-features-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .ai-feature-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .ai-feature-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .ai-feature-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-secondary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .ai-feature-text {
+            flex: 1;
+        }
+
+        .ai-feature-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .ai-feature-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Advanced AI Effects */
+        .ai-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #00ff41;
+            border-radius: 50%;
+            animation: aiParticleFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes aiParticleFloat {
+            0%, 100% { 
+                opacity: 0; 
+                transform: translateY(0) rotate(0deg); 
+            }
+            25% { 
+                opacity: 1; 
+                transform: translateY(-20px) rotate(90deg); 
+            }
+            50% { 
+                opacity: 0.7; 
+                transform: translateY(-10px) rotate(180deg); 
+            }
+            75% { 
+                opacity: 1; 
+                transform: translateY(-30px) rotate(270deg); 
+            }
+        }
+
+        .ai-glow-effect {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: aiGlow 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes aiGlow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.5); }
+        }
+
+        .ai-visual {
+            animation: fadeInRight 1s ease-out 0.3s both;
+        }
+
+        .ai-dashboard {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .ai-dashboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            animation: dataFlow 3s ease-in-out infinite;
+        }
+
+        /* Robotic AI Animations */
+        .robotic-arm {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            z-index: 10;
+        }
+
+        .arm-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 20px;
+            height: 8px;
+            background: #3b82f6;
+            border-radius: 4px;
+            transform: translateX(-50%);
+        }
+
+        .arm-segment {
+            position: absolute;
+            background: linear-gradient(45deg, #3b82f6, #1e40af);
+            border-radius: 3px;
+            transform-origin: bottom center;
+        }
+
+        .arm-segment1 {
+            bottom: 8px;
+            left: 50%;
+            width: 4px;
+            height: 25px;
+            transform: translateX(-50%) rotate(15deg);
+            animation: robotArm1 4s ease-in-out infinite;
+        }
+
+        .arm-segment2 {
+            bottom: 20px;
+            left: 55%;
+            width: 3px;
+            height: 20px;
+            transform: translateX(-50%) rotate(-30deg);
+            animation: robotArm2 4s ease-in-out infinite 0.5s;
+        }
+
+        .arm-claw {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            width: 8px;
+            height: 8px;
+            background: #fbbf24;
+            border-radius: 50%;
+            animation: robotClaw 4s ease-in-out infinite 1s;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+        }
+
+        @keyframes robotArm1 {
+            0%, 100% { transform: translateX(-50%) rotate(15deg); }
+            25% { transform: translateX(-50%) rotate(-10deg); }
+            50% { transform: translateX(-50%) rotate(30deg); }
+            75% { transform: translateX(-50%) rotate(5deg); }
+        }
+
+        @keyframes robotArm2 {
+            0%, 100% { transform: translateX(-50%) rotate(-30deg); }
+            25% { transform: translateX(-50%) rotate(20deg); }
+            50% { transform: translateX(-50%) rotate(-45deg); }
+            75% { transform: translateX(-50%) rotate(10deg); }
+        }
+
+        @keyframes robotClaw {
+            0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
+            50% { transform: scale(1.3) rotate(180deg); box-shadow: 0 0 20px rgba(251, 191, 36, 1); }
+        }
+
+        /* Smart Data Processing Indicators */
+        .processing-indicators {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .processing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: processingPulse 1.5s ease-in-out infinite;
+        }
+
+        .processing-dot:nth-child(1) { 
+            background: #10b981; 
+            animation-delay: 0s; 
+        }
+        .processing-dot:nth-child(2) { 
+            background: #3b82f6; 
+            animation-delay: 0.3s; 
+        }
+        .processing-dot:nth-child(3) { 
+            background: #f59e0b; 
+            animation-delay: 0.6s; 
+        }
+        .processing-dot:nth-child(4) { 
+            background: #ef4444; 
+            animation-delay: 0.9s; 
+        }
+
+        @keyframes processingPulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* AI Brain Visualization */
+        .ai-brain {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+            animation: brainScan 3s ease-in-out infinite;
+        }
+
+        .ai-brain::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: brainCore 2s ease-in-out infinite;
+        }
+
+        .ai-brain::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 50%;
+            animation: brainWave 4s linear infinite;
+        }
+
+        @keyframes brainScan {
+            0%, 100% { border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+            50% { border-color: #10b981; box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); }
+        }
+
+        @keyframes brainCore {
+            0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+        }
+
+        @keyframes brainWave {
+            0% { transform: rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: rotate(360deg) scale(1.5); opacity: 0; }
+        }
+
+        .ai-chart-container {
+            height: 200px;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        /* Enhanced Chart with Robotic Elements */
+        .ai-chart-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: gridScan 8s linear infinite;
+        }
+
+        @keyframes gridScan {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 20px; }
+        }
+
+        .ai-scanner-line {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, 
+                transparent 0%, 
+                #00ff41 20%, 
+                #00ff41 80%, 
+                transparent 100%);
+            animation: scannerMove 3s ease-in-out infinite;
+            left: 0;
+        }
+
+        @keyframes scannerMove {
+            0% { left: 0; opacity: 1; }
+            50% { left: calc(100% - 2px); opacity: 0.7; }
+            100% { left: 0; opacity: 1; }
+        }
+
+        .smart-data-points {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .data-point {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #00ff41;
+            border-radius: 50%;
+            animation: dataPointPulse 2s ease-in-out infinite;
+        }
+
+        .data-point::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            width: 10px;
+            height: 10px;
+            border: 1px solid #00ff41;
+            border-radius: 50%;
+            animation: dataPointRipple 2s ease-out infinite;
+        }
+
+        @keyframes dataPointPulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+
+        @keyframes dataPointRipple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        .ai-chart-bars {
+            display: flex;
+            align-items: end;
+            gap: 8px;
+            height: 120px;
+        }
+
+        .ai-bar {
+            width: 20px;
+            background: var(--gradient-primary);
+            border-radius: 4px 4px 0 0;
+            animation: growUp 2s ease-out;
+        }
+
+        @keyframes growUp {
+            from { height: 0; }
+            to { height: var(--height); }
+        }
+
+        .ai-bar:nth-child(1) { --height: 60px; animation-delay: 0.1s; }
+        .ai-bar:nth-child(2) { --height: 80px; animation-delay: 0.2s; }
+        .ai-bar:nth-child(3) { --height: 120px; animation-delay: 0.3s; }
+        .ai-bar:nth-child(4) { --height: 90px; animation-delay: 0.4s; }
+        .ai-bar:nth-child(5) { --height: 70px; animation-delay: 0.5s; }
+
+        .ai-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .ai-metric {
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-metric::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            animation: metricScan 3s ease-in-out infinite;
+        }
+
+        @keyframes metricScan {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: -100%; }
+        }
+
+        .ai-metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00ff41;
+            margin-bottom: 0.3rem;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+            animation: valueGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes valueGlow {
+            0%, 100% { text-shadow: 0 0 10px rgba(0, 255, 65, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(0, 255, 65, 0.9); }
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { 
+                text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 0 20px rgba(0, 255, 65, 0.8), 0 0 30px rgba(59, 130, 246, 0.3);
+                transform: scale(1.02);
+            }
+        }
+
+        .ai-metric-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Business Intelligence Indicators */
+        .business-intelligence {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+        }
+
+        .intelligence-bar {
+            width: 3px;
+            background: #3b82f6;
+            border-radius: 2px;
+            animation: intelligenceLevel 2s ease-in-out infinite;
+        }
+
+        .intelligence-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+        .intelligence-bar:nth-child(2) { height: 15px; animation-delay: 0.2s; }
+        .intelligence-bar:nth-child(3) { height: 20px; animation-delay: 0.4s; }
+        .intelligence-bar:nth-child(4) { height: 15px; animation-delay: 0.6s; }
+        .intelligence-bar:nth-child(5) { height: 8px; animation-delay: 0.8s; }
+
+        @keyframes intelligenceLevel {
+            0%, 100% { opacity: 0.3; background: #3b82f6; }
+            50% { opacity: 1; background: #00ff41; }
+        }
+
+        /* Embedded Login Portal Styles */
+        .embedded-login-portal {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            border-radius: 25px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: containerEntranceEmbedded 1.5s ease-out;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease-out;
+            cursor: pointer;
+        }
+
+        @keyframes containerEntranceEmbedded {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+                filter: blur(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .embedded-login-portal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmerEmbedded 3s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes shimmerEmbedded {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: -100%; }
+        }
+
+        .quantum-bg-embedded {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .neural-grid-embedded {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(0, 255, 136, 0.1) 0%, transparent 50%);
+            z-index: 2;
+            animation: neuralPulseEmbedded 8s ease-in-out infinite;
+        }
+
+        @keyframes neuralPulseEmbedded {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        .holo-scanlines-embedded {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                transparent 50%,
+                rgba(0, 212, 255, 0.03) 50%,
+                rgba(0, 212, 255, 0.03) 52%,
+                transparent 52%
+            );
+            background-size: 100% 4px;
+            z-index: 3;
+            animation: scanlinesEmbedded 0.1s linear infinite;
+        }
+
+        @keyframes scanlinesEmbedded {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 4px; }
+        }
+
+        .auth-container-embedded {
+            position: relative;
+            z-index: 10;
+            padding: 3rem;
+        }
+
+        .quantum-logo-embedded {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .logo-text-embedded {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #00d4ff, #8b5cf6, #00ff88);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: logoGradientEmbedded 4s ease-in-out infinite, logoFloatEmbedded 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            position: relative;
+        }
+
+        .logo-accent-embedded {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            margin-left: 0.5rem;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+            animation: accentPulseEmbedded 2s ease-in-out infinite;
+        }
+
+        @keyframes logoGradientEmbedded {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes logoFloatEmbedded {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes accentPulseEmbedded {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(102, 126, 234, 0.8); }
+        }
+
+        .portal-title-embedded {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            opacity: 0;
+            animation: titleFadeInEmbedded 2s ease-out 0.5s forwards;
+        }
+
+        @keyframes titleFadeInEmbedded {
+            to { opacity: 1; }
+        }
+
+        .input-group-embedded {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .floating-label-embedded {
+            position: absolute;
+            top: 50%;
+            left: 3rem;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        .input-field-embedded {
+            width: 100%;
+            padding: 1.2rem 1rem 1.2rem 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-field-embedded:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 0 20px rgba(0, 212, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-field-embedded:focus + .floating-label-embedded,
+        .input-field-embedded:not(:placeholder-shown) + .floating-label-embedded {
+            top: -10px;
+            left: 1rem;
+            font-size: 0.8rem;
+            color: #00d4ff;
+            background: var(--secondary-gradient);
+            padding: 0 0.5rem;
+            border-radius: 5px;
+        }
+
+        .input-icon-embedded {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field-embedded:focus ~ .input-icon-embedded {
+            color: #00d4ff;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .biometric-scanner-embedded {
+            position: relative;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .scanner-circle-embedded {
+            width: 80px;
+            height: 80px;
+            border: 2px solid #00ff88;
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            animation: scannerRotateEmbedded 3s linear infinite;
+        }
+
+        @keyframes scannerRotateEmbedded {
+            0% { transform: rotate(0deg); border-color: #00ff88; }
+            33% { border-color: #00d4ff; }
+            66% { border-color: #8b5cf6; }
+            100% { transform: rotate(360deg); border-color: #00ff88; }
+        }
+
+        .scanner-circle-embedded::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60%;
+            height: 60%;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: innerPulseEmbedded 2s ease-in-out infinite;
+        }
+
+        @keyframes innerPulseEmbedded {
+            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .scanner-icon-embedded {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: #00ff88;
+            animation: iconGlowEmbedded 2s ease-in-out infinite;
+        }
+
+        @keyframes iconGlowEmbedded {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; text-shadow: 0 0 15px currentColor; }
+        }
+
+        .scanner-text-embedded {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            animation: textPulseEmbedded 2s ease-in-out infinite;
+        }
+
+        @keyframes textPulseEmbedded {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .quantum-button-embedded {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            margin-top: 2rem;
+        }
+
+        .quantum-button-embedded::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .quantum-button-embedded:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .quantum-button-embedded:hover::before {
+            left: 100%;
+        }
+
+        .quantum-button-embedded:active {
+            transform: translateY(-1px);
+        }
+
+        .loading-state-embedded {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+
+        .loading-dot-embedded {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: loadingBounceEmbedded 1.4s ease-in-out infinite both;
+        }
+
+        .loading-dot-embedded:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot-embedded:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes loadingBounceEmbedded {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .success-checkmark-embedded {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #00ff88;
+            margin: 1rem auto;
+            position: relative;
+            animation: successPopEmbedded 0.6s ease-out;
+        }
+
+        .success-checkmark-embedded::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        @keyframes successPopEmbedded {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Security Indicators */
+        .security-indicators-embedded {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .security-item-embedded {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+        }
+
+        .security-icon-embedded {
+            color: #00ff88;
+            animation: securityPulseEmbedded 3s ease-in-out infinite;
+        }
+
+        @keyframes securityPulseEmbedded {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 4rem 0;
+            background: var(--secondary-color);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.10;
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(1px) brightness(0.8) grayscale(30%);
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            animation: countUp 2s ease-out;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 6rem 0;
+            background: var(--gradient-primary);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                url('https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80'),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="c" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(255,255,255,0.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="300" cy="300" r="200" fill="url(%23c)"/><circle cx="700" cy="700" r="150" fill="url(%23c)"/></svg>');
+            background-size: cover, 100% 100%;
+            background-position: center, center;
+            background-repeat: no-repeat, no-repeat;
+            opacity: 0.08;
+            filter: blur(1px) brightness(1.1) grayscale(20%);
+            animation: float 15s ease-in-out infinite reverse;
+        }
+
+        .cta-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .cta-description {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--secondary-color);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #fbbf24;
+        }
+
+        .footer-section p, .footer-section li {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section ul li a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section ul li a:hover {
+            color: #fbbf24;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero-container, .ai-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .ai-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 6rem 0 3rem;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card {
+                padding: 2rem;
+            }
+
+            .cta-title {
+                font-size: 2.5rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-container, .features-container, .ai-container, .cta-container {
+                padding: 0 1rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .ai-title {
+                font-size: 2rem;
+            }
+
+            .cta-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeOut 1s ease-out 2s forwards;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                BPF
+                <span class="logo-accent">ONE</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#ai" class="nav-link">AI Insights</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="login.html" class="cta-button">
+                    <i class="fas fa-sign-in-alt"></i> Access Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Enhanced Particle System -->
+        <div class="hero-particles" id="heroParticles"></div>
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Advanced Business Process Framework
+                </h1>
+                <p class="hero-subtitle">
+                    Streamline your operations with AI-powered inventory management, real-time analytics, and comprehensive business process automation.
+                </p>
+                <div class="hero-features">
+                    <div class="hero-feature">
+                        <i class="fas fa-brain"></i>
+                        AI-Powered Insights
+                    </div>
+                    <div class="hero-feature">
+                        <i class="fas fa-chart-line"></i>
+                        Real-time Analytics
+                    </div>
+                    <div class="hero-feature">
+                        <i class="fas fa-shield-alt"></i>
+                        Enterprise Security
+                    </div>
+                    <div class="hero-feature">
+                        <i class="fas fa-mobile-alt"></i>
+                        Mobile Ready
+                    </div>
+                </div>
+                <div class="hero-actions">
+                    <a href="login.html" class="btn-primary">
+                        <i class="fas fa-rocket"></i>
+                        Launch Dashboard
+                    </a>
+                    <a href="#features" class="btn-secondary">
+                        <i class="fas fa-play"></i>
+                        Explore Features
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <!-- Embedded Innovative Login Portal -->
+                <div class="embedded-login-portal">
+                    <!-- Quantum Background Effects -->
+                    <div class="quantum-bg-embedded" id="quantumBgEmbedded"></div>
+                    <div class="neural-grid-embedded"></div>
+                    <div class="holo-scanlines-embedded"></div>
+
+                    <!-- Authentication Container -->
+                    <div class="auth-container-embedded">
+                        <!-- Quantum Logo -->
+                        <div class="quantum-logo-embedded">
+                            <div class="logo-text-embedded">
+                                BPF<span class="logo-accent-embedded">ONE</span>
+                            </div>
+                            <div class="portal-title-embedded">Access Portal</div>
+                        </div>
+
+                        <!-- Authentication Form -->
+                        <form class="auth-form-embedded" id="authFormEmbedded">
+                            <!-- Username Field -->
+                            <div class="input-group-embedded">
+                                <input type="text" class="input-field-embedded" id="usernameEmbedded" placeholder=" " required>
+                                <label class="floating-label-embedded" for="usernameEmbedded">Username</label>
+                                <i class="fas fa-user input-icon-embedded"></i>
+                            </div>
+
+                            <!-- Password Field -->
+                            <div class="input-group-embedded">
+                                <input type="password" class="input-field-embedded" id="passwordEmbedded" placeholder=" " required>
+                                <label class="floating-label-embedded" for="passwordEmbedded">Password</label>
+                                <i class="fas fa-lock input-icon-embedded"></i>
+                            </div>
+
+                            <!-- Biometric Scanner -->
+                            <div class="biometric-scanner-embedded">
+                                <div class="scanner-circle-embedded">
+                                    <i class="fas fa-fingerprint scanner-icon-embedded"></i>
+                                </div>
+                                <div class="scanner-text-embedded">Biometric Authentication Ready</div>
+                            </div>
+
+                            <!-- Quantum Login Button -->
+                            <button type="submit" class="quantum-button-embedded" id="loginBtnEmbedded">
+                                <span class="btn-text-embedded">Quantum Access</span>
+                                <div class="loading-state-embedded">
+                                    <div class="loading-dot-embedded"></div>
+                                    <div class="loading-dot-embedded"></div>
+                                    <div class="loading-dot-embedded"></div>
+                                </div>
+                            </button>
+
+                            <!-- Success Animation -->
+                            <div class="success-checkmark-embedded" id="successCheckEmbedded"></div>
+                        </form>
+
+                        <!-- Security Indicators -->
+                        <div class="security-indicators-embedded">
+                            <div class="security-item-embedded">
+                                <i class="fas fa-shield-alt security-icon-embedded"></i>
+                                <span>256-bit</span>
+                            </div>
+                            <div class="security-item-embedded">
+                                <i class="fas fa-lock security-icon-embedded"></i>
+                                <span>Encrypted</span>
+                            </div>
+                            <div class="security-item-embedded">
+                                <i class="fas fa-fingerprint security-icon-embedded"></i>
+                                <span>Biometric</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="features-container">
+            <div class="section-header">
+                <h2 class="section-title">Comprehensive Business Solutions</h2>
+                <p class="section-subtitle">
+                    BPF-ONE provides a complete suite of business process management tools designed to optimize your operations and drive growth.
+                </p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h3 class="feature-title">Inventory Management</h3>
+                    <p class="feature-description">
+                        Complete inventory tracking with real-time stock levels, automated reorder alerts, and multi-warehouse support.
+                    </p>
+                    <ul class="feature-highlights">
+                        <li>Real-time stock tracking</li>
+                        <li>Automated reorder alerts</li>
+                        <li>Multi-warehouse management</li>
+                        <li>Serial number tracking</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <h3 class="feature-title">User Management</h3>
+                    <p class="feature-description">
+                        Advanced user administration with role-based access control, JWT authentication, and comprehensive security features.
+                    </p>
+                    <ul class="feature-highlights">
+                        <li>11 predefined user roles</li>
+                        <li>Department-based access</li>
+                        <li>JWT authentication</li>
+                        <li>Session management</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3 class="feature-title">Order Processing</h3>
+                    <p class="feature-description">
+                        Streamlined purchase and sales order workflows with approval systems, vendor management, and automated notifications.
+                    </p>
+                    <ul class="feature-highlights">
+                        <li>Purchase order workflows</li>
+                        <li>Sales order processing</li>
+                        <li>Approval systems</li>
+                        <li>Vendor management</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="feature-title">Analytics & Reporting</h3>
+                    <p class="feature-description">
+                        Comprehensive reporting system with real-time charts, KPI monitoring, and business intelligence insights.
+                    </p>
+                    <ul class="feature-highlights">
+                        <li>Real-time dashboards</li>
+                        <li>Custom report builder</li>
+                        <li>KPI monitoring</li>
+                        <li>Data export capabilities</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="feature-title">Assembly Management</h3>
+                    <p class="feature-description">
+                        Product assembly tracking with component management, quality control integration, and work order management.
+                    </p>
+                    <ul class="feature-highlights">
+                        <li>Assembly line tracking</li>
+                        <li>Component management</li>
+                        <li>Quality control</li>
+                        <li>Work order management</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <h3 class="feature-title">Integrations</h3>
+                    <p class="feature-description">
+                        Seamless third-party integrations with ERP systems, CRM platforms, and e-commerce solutions.
+                    </p>
+                    <ul class="feature-highlights">
+                        <li>ERP system integration</li>
+                        <li>CRM platform connectivity</li>
+                        <li>E-commerce solutions</li>
+                        <li>API management</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Features Section -->
+    <section id="ai" class="ai-features">
+        <!-- Neural Network Background -->
+        <div class="neural-network" id="neuralNetwork"></div>
+        <!-- Matrix Rain Effect -->
+        <div class="matrix-rain" id="matrixRain"></div>
+        <!-- AI Glow Effects -->
+        <div class="ai-glow-effect" style="top: 10%; left: 5%; animation-delay: 0s;"></div>
+        <div class="ai-glow-effect" style="top: 60%; right: 10%; animation-delay: 2s;"></div>
+        <div class="ai-glow-effect" style="bottom: 20%; left: 15%; animation-delay: 4s;"></div>
+        <div class="ai-container">
+            <div class="ai-grid">
+                <div class="ai-content">
+                    <div class="ai-badge">
+                        <i class="fas fa-brain"></i>
+                        AI-Powered Intelligence
+                    </div>
+                    <h2 class="ai-title">Smart Business Insights</h2>
+                    <p class="ai-description">
+                        Leverage artificial intelligence to gain deeper insights into your business operations, predict trends, and automate decision-making processes.
+                    </p>
+                    <div class="ai-features-list">
+                        <div class="ai-feature-item">
+                            <div class="ai-feature-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <div class="ai-feature-text">
+                                <div class="ai-feature-title">Intelligent Reorder Alerts</div>
+                                <div class="ai-feature-desc">AI analyzes consumption patterns to predict optimal reorder points</div>
+                            </div>
+                        </div>
+                        <div class="ai-feature-item">
+                            <div class="ai-feature-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="ai-feature-text">
+                                <div class="ai-feature-title">Predictive Analytics</div>
+                                <div class="ai-feature-desc">Forecast demand and identify potential bottlenecks before they occur</div>
+                            </div>
+                        </div>
+                        <div class="ai-feature-item">
+                            <div class="ai-feature-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="ai-feature-text">
+                                <div class="ai-feature-title">Automated Optimization</div>
+                                <div class="ai-feature-desc">Smart algorithms optimize inventory levels and reduce operational costs</div>
+                            </div>
+                        </div>
+                        <div class="ai-feature-item">
+                            <div class="ai-feature-icon">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div class="ai-feature-text">
+                                <div class="ai-feature-title">Anomaly Detection</div>
+                                <div class="ai-feature-desc">Identify unusual patterns and potential issues in real-time</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ai-visual">
+                    <div class="ai-dashboard">
+                        <!-- Robotic Elements -->
+                        <div class="robotic-arm">
+                            <div class="arm-base"></div>
+                            <div class="arm-segment arm-segment1"></div>
+                            <div class="arm-segment arm-segment2"></div>
+                            <div class="arm-claw"></div>
+                        </div>
+                        
+                        <!-- Processing Indicators -->
+                        <div class="processing-indicators">
+                            <div class="processing-dot"></div>
+                            <div class="processing-dot"></div>
+                            <div class="processing-dot"></div>
+                            <div class="processing-dot"></div>
+                        </div>
+                        
+                        <!-- AI Brain -->
+                        <div class="ai-brain"></div>
+                        
+                        <h4 style="margin-bottom: 1rem; color: #00ff41; font-weight: 600; text-shadow: 0 0 10px rgba(0, 255, 65, 0.5); animation: titleGlow 3s ease-in-out infinite;">
+                            🤖 Enterprise AI Analytics Dashboard
+                        </h4>
+                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-bottom: 1.5rem; text-align: center;">
+                            Real-time business intelligence powered by advanced machine learning
+                        </p>
+                        
+                        <div class="ai-chart-container">
+                            <!-- Grid Background -->
+                            <div class="ai-chart-grid"></div>
+                            
+                            <!-- Scanner Line -->
+                            <div class="ai-scanner-line"></div>
+                            
+                            <!-- Smart Data Points -->
+                            <div class="smart-data-points" id="smartDataPoints"></div>
+                            
+                            <!-- Enhanced Chart Bars -->
+                            <div class="ai-chart-bars">
+                                <div class="ai-bar"></div>
+                                <div class="ai-bar"></div>
+                                <div class="ai-bar"></div>
+                                <div class="ai-bar"></div>
+                                <div class="ai-bar"></div>
+                            </div>
+                            
+                            <!-- Business Intelligence Indicators -->
+                            <div class="business-intelligence">
+                                <div class="intelligence-bar"></div>
+                                <div class="intelligence-bar"></div>
+                                <div class="intelligence-bar"></div>
+                                <div class="intelligence-bar"></div>
+                                <div class="intelligence-bar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="ai-metrics">
+                            <div class="ai-metric">
+                                <div class="ai-metric-value" id="aiAccuracy">94%</div>
+                                <div class="ai-metric-label">AI Accuracy</div>
+                            </div>
+                            <div class="ai-metric">
+                                <div class="ai-metric-value" id="aiResponse">2.3s</div>
+                                <div class="ai-metric-label">Response Time</div>
+                            </div>
+                            <div class="ai-metric">
+                                <div class="ai-metric-value" id="aiSavings">15%</div>
+                                <div class="ai-metric-label">Cost Savings</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">52+</span>
+                    <span class="stat-label">Database Entities</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">100+</span>
+                    <span class="stat-label">API Endpoints</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">11</span>
+                    <span class="stat-label">User Roles</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">99.9%</span>
+                    <span class="stat-label">Uptime</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-container">
+            <h2 class="cta-title">Ready to Transform Your Business?</h2>
+            <p class="cta-description">
+                Join thousands of businesses already using BPF-ONE to streamline their operations and drive growth.
+            </p>
+            <div class="cta-buttons">
+                <a href="login.html" class="btn-primary">
+                    <i class="fas fa-rocket"></i>
+                    Get Started Now
+                </a>
+                <a href="login.html" class="btn-secondary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Access Quantum Portal
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>BPF-ONE</h3>
+                    <p>Advanced Business Process Framework designed to streamline operations across multiple business domains.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li><a href="#features">Inventory Management</a></li>
+                        <li><a href="#features">User Management</a></li>
+                        <li><a href="#features">Order Processing</a></li>
+                        <li><a href="#ai">AI Insights</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Technology</h3>
+                    <ul>
+                        <li>Spring Boot 3.5.3</li>
+                        <li>Java 21</li>
+                        <li>PostgreSQL</li>
+                        <li>Chart.js</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">API Reference</a></li>
+                        <li><a href="#">Contact Support</a></li>
+                        <li><a href="#">Community</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 BPF-ONE. All rights reserved. Built with ❤️ for modern businesses.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar background change on scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+                navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+                navbar.style.boxShadow = 'none';
+            }
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.feature-card, .ai-feature-item, .stat-item').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+
+        // Counter animation for stats
+        function animateCounter(element, target, duration = 2000) {
+            const start = 0;
+            const startTime = performance.now();
+            
+            function updateCounter(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(progress * target);
+                
+                if (target.toString().includes('%')) {
+                    element.textContent = current + '%';
+                } else if (target.toString().includes('+')) {
+                    element.textContent = current + '+';
+                } else if (target.toString().includes('.')) {
+                    element.textContent = (progress * parseFloat(target)).toFixed(1) + 's';
+                } else {
+                    element.textContent = current;
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateCounter);
+                }
+            }
+            
+            requestAnimationFrame(updateCounter);
+        }
+
+        // Trigger counter animations when stats section is visible
+        const statsObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(stat => {
+                        const text = stat.textContent;
+                        if (text.includes('%')) {
+                            animateCounter(stat, parseFloat(text));
+                        } else if (text.includes('+')) {
+                            animateCounter(stat, parseInt(text));
+                        } else if (text.includes('.')) {
+                            animateCounter(stat, parseFloat(text));
+                        } else {
+                            animateCounter(stat, parseInt(text));
+                        }
+                    });
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsSection = document.querySelector('.stats');
+        if (statsSection) {
+            statsObserver.observe(statsSection);
+        }
+
+        // Remove loading screen
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const loading = document.querySelector('.loading');
+                if (loading) {
+                    loading.style.opacity = '0';
+                    setTimeout(() => {
+                        loading.style.display = 'none';
+                    }, 500);
+                }
+            }, 1000);
+        });
+
+        // Enhanced Particle System for Hero Section
+        function createHeroParticles() {
+            const heroParticles = document.getElementById('heroParticles');
+            if (!heroParticles) return;
+
+            // Create tech particles
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'tech-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (12 + Math.random() * 6) + 's';
+                heroParticles.appendChild(particle);
+            }
+
+            // Create data streams
+            for (let i = 0; i < 15; i++) {
+                const stream = document.createElement('div');
+                stream.className = 'data-stream';
+                stream.style.left = Math.random() * 100 + '%';
+                stream.style.top = Math.random() * 100 + '%';
+                stream.style.animationDelay = Math.random() * 3 + 's';
+                heroParticles.appendChild(stream);
+            }
+        }
+
+        // Neural Network Animation
+        function createNeuralNetwork() {
+            const neuralNetwork = document.getElementById('neuralNetwork');
+            if (!neuralNetwork) return;
+
+            const nodes = [];
+            const numNodes = 20;
+
+            // Create neural nodes
+            for (let i = 0; i < numNodes; i++) {
+                const node = document.createElement('div');
+                node.className = 'neural-node';
+                node.style.left = Math.random() * 90 + 5 + '%';
+                node.style.top = Math.random() * 90 + 5 + '%';
+                node.style.animationDelay = Math.random() * 3 + 's';
+                neuralNetwork.appendChild(node);
+                nodes.push({
+                    element: node,
+                    x: parseFloat(node.style.left),
+                    y: parseFloat(node.style.top)
+                });
+            }
+
+            // Create connections between nearby nodes
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const distance = Math.sqrt(
+                        Math.pow(nodes[i].x - nodes[j].x, 2) + 
+                        Math.pow(nodes[i].y - nodes[j].y, 2)
+                    );
+                    
+                    if (distance < 25 && Math.random() > 0.7) { // 30% chance for nearby nodes
+                        const connection = document.createElement('div');
+                        connection.className = 'neural-connection';
+                        
+                        const angle = Math.atan2(nodes[j].y - nodes[i].y, nodes[j].x - nodes[i].x);
+                        const length = distance;
+                        
+                        connection.style.left = nodes[i].x + '%';
+                        connection.style.top = nodes[i].y + '%';
+                        connection.style.width = length + 'vw';
+                        connection.style.transform = `rotate(${angle}rad)`;
+                        connection.style.animationDelay = Math.random() * 4 + 's';
+                        
+                        neuralNetwork.appendChild(connection);
+                    }
+                }
+            }
+        }
+
+        // Matrix Rain Effect
+        function createMatrixRain() {
+            const matrixRain = document.getElementById('matrixRain');
+            if (!matrixRain) return;
+
+            const characters = '01ᚁᚂᚃᚄᚅᚆᚇᚈᚉᚊᚋᚌᚍᚎᚏᚐᚑᚒᚓᚔᚕᚖᚗᚘᚙᚚBPFONE';
+            const numColumns = 25;
+
+            for (let i = 0; i < numColumns; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = (i * (100 / numColumns)) + '%';
+                column.style.animationDelay = Math.random() * 10 + 's';
+                column.style.animationDuration = (8 + Math.random() * 4) + 's';
+                
+                // Generate random characters for this column
+                let columnText = '';
+                for (let j = 0; j < 15; j++) {
+                    columnText += characters[Math.floor(Math.random() * characters.length)] + '<br>';
+                }
+                column.innerHTML = columnText;
+                
+                matrixRain.appendChild(column);
+            }
+        }
+
+        // AI Particle Effects
+        function createAIParticles() {
+            const aiSection = document.querySelector('.ai-features');
+            if (!aiSection) return;
+
+            // Create floating AI particles
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'ai-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (6 + Math.random() * 4) + 's';
+                aiSection.appendChild(particle);
+            }
+        }
+
+        // Bipolar Factory inspired tech animation
+        function createTechInnovationEffects() {
+            // Add subtle animations inspired by the innovative nature of Bipolar Factory
+            const features = document.querySelectorAll('.feature-card');
+            features.forEach((card, index) => {
+                card.addEventListener('mouseenter', function() {
+                    // Create a tech ripple effect
+                    const ripple = document.createElement('div');
+                    ripple.style.position = 'absolute';
+                    ripple.style.borderRadius = '50%';
+                    ripple.style.background = 'rgba(59, 130, 246, 0.1)';
+                    ripple.style.transform = 'scale(0)';
+                    ripple.style.animation = 'ripple 0.6s linear';
+                    ripple.style.width = '100px';
+                    ripple.style.height = '100px';
+                    ripple.style.left = '50%';
+                    ripple.style.top = '50%';
+                    ripple.style.marginLeft = '-50px';
+                    ripple.style.marginTop = '-50px';
+                    ripple.style.pointerEvents = 'none';
+                    
+                    card.style.position = 'relative';
+                    card.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        card.removeChild(ripple);
+                    }, 600);
+                });
+            });
+
+            // Add ripple animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes ripple {
+                    to {
+                        transform: scale(4);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Smart Data Points for AI Dashboard
+        function createSmartDataPoints() {
+            const dataPointsContainer = document.getElementById('smartDataPoints');
+            if (!dataPointsContainer) return;
+
+            // Create intelligent data points that simulate business analytics
+            const businessMetrics = [
+                { x: 20, y: 30, delay: 0 },
+                { x: 40, y: 60, delay: 0.5 },
+                { x: 60, y: 25, delay: 1 },
+                { x: 80, y: 70, delay: 1.5 },
+                { x: 30, y: 80, delay: 2 },
+                { x: 70, y: 40, delay: 2.5 },
+                { x: 50, y: 50, delay: 3 }
+            ];
+
+            businessMetrics.forEach((metric, index) => {
+                const point = document.createElement('div');
+                point.className = 'data-point';
+                point.style.left = metric.x + '%';
+                point.style.top = metric.y + '%';
+                point.style.animationDelay = metric.delay + 's';
+                dataPointsContainer.appendChild(point);
+            });
+        }
+
+        // Dynamic AI Metrics Updates
+        function createDynamicAIMetrics() {
+            const accuracy = document.getElementById('aiAccuracy');
+            const responseTime = document.getElementById('aiResponse');
+            const savings = document.getElementById('aiSavings');
+
+            if (!accuracy || !responseTime || !savings) return;
+
+            // Simulate real-time AI performance updates
+            setInterval(() => {
+                // AI Accuracy (92-97%)
+                const newAccuracy = 92 + Math.random() * 5;
+                accuracy.textContent = newAccuracy.toFixed(1) + '%';
+
+                // Response Time (1.8-3.2s)
+                const newResponse = 1.8 + Math.random() * 1.4;
+                responseTime.textContent = newResponse.toFixed(1) + 's';
+
+                // Cost Savings (12-18%)
+                const newSavings = 12 + Math.random() * 6;
+                savings.textContent = newSavings.toFixed(0) + '%';
+            }, 3000);
+        }
+
+        // Robotic Intelligence Simulation
+        function createRoboticIntelligence() {
+            // Add robotic sound effects simulation (visual feedback)
+            const roboticArm = document.querySelector('.robotic-arm');
+            if (!roboticArm) return;
+
+            // Add click interaction for robotic arm
+            roboticArm.addEventListener('click', function() {
+                // Create robotic action feedback
+                const actionFeedback = document.createElement('div');
+                actionFeedback.style.position = 'absolute';
+                actionFeedback.style.top = '0';
+                actionFeedback.style.right = '0';
+                actionFeedback.style.color = '#00ff41';
+                actionFeedback.style.fontSize = '12px';
+                actionFeedback.style.fontWeight = 'bold';
+                actionFeedback.style.opacity = '1';
+                actionFeedback.style.animation = 'fadeOut 2s ease-out forwards';
+                actionFeedback.textContent = 'ANALYZING...';
+                
+                roboticArm.appendChild(actionFeedback);
+                
+                setTimeout(() => {
+                    actionFeedback.textContent = 'OPTIMIZED ✓';
+                }, 1000);
+                
+                setTimeout(() => {
+                    roboticArm.removeChild(actionFeedback);
+                }, 2000);
+            });
+        }
+
+        // Business Intelligence Data Flow
+        function createBusinessIntelligenceFlow() {
+            const aiDashboard = document.querySelector('.ai-dashboard');
+            if (!aiDashboard) return;
+
+            // Create flowing data connections
+            setInterval(() => {
+                const dataFlow = document.createElement('div');
+                dataFlow.style.position = 'absolute';
+                dataFlow.style.width = '2px';
+                dataFlow.style.height = '20px';
+                dataFlow.style.background = 'linear-gradient(to bottom, transparent, #00ff41, transparent)';
+                dataFlow.style.left = Math.random() * 100 + '%';
+                dataFlow.style.top = '0';
+                dataFlow.style.animation = 'dataStreamFlow 2s ease-out forwards';
+                dataFlow.style.pointerEvents = 'none';
+                
+                aiDashboard.appendChild(dataFlow);
+                
+                setTimeout(() => {
+                    if (aiDashboard.contains(dataFlow)) {
+                        aiDashboard.removeChild(dataFlow);
+                    }
+                }, 2000);
+            }, 1500);
+        }
+
+        // Advanced AI Processing Simulation
+        function createAIProcessingSimulation() {
+            const processingDots = document.querySelectorAll('.processing-dot');
+            
+            // Simulate AI processing stages
+            const processingStages = [
+                'Data Collection',
+                'Pattern Analysis',
+                'Machine Learning',
+                'Optimization'
+            ];
+            
+            let currentStage = 0;
+            
+            setInterval(() => {
+                processingDots.forEach((dot, index) => {
+                    if (index === currentStage) {
+                        dot.style.transform = 'scale(1.5)';
+                        dot.style.boxShadow = '0 0 15px currentColor';
+                    } else {
+                        dot.style.transform = 'scale(1)';
+                        dot.style.boxShadow = 'none';
+                    }
+                });
+                
+                currentStage = (currentStage + 1) % processingStages.length;
+            }, 1500);
+        }
+
+        // Enterprise-level AI Visualization
+        function createEnterpriseAIVisualization() {
+            // Add enterprise features to AI brain
+            const aiBrain = document.querySelector('.ai-brain');
+            if (!aiBrain) return;
+
+            // Add enterprise data pulse
+            setInterval(() => {
+                const pulse = document.createElement('div');
+                pulse.style.position = 'absolute';
+                pulse.style.top = '50%';
+                pulse.style.left = '50%';
+                pulse.style.width = '4px';
+                pulse.style.height = '4px';
+                pulse.style.background = '#00ff41';
+                pulse.style.borderRadius = '50%';
+                pulse.style.transform = 'translate(-50%, -50%)';
+                pulse.style.animation = 'enterprisePulse 3s ease-out forwards';
+                pulse.style.pointerEvents = 'none';
+                
+                aiBrain.appendChild(pulse);
+                
+                setTimeout(() => {
+                    if (aiBrain.contains(pulse)) {
+                        aiBrain.removeChild(pulse);
+                    }
+                }, 3000);
+            }, 2000);
+
+            // Add enterprise pulse animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes enterprisePulse {
+                    0% { 
+                        opacity: 1; 
+                        transform: translate(-50%, -50%) scale(1); 
+                    }
+                    100% { 
+                        opacity: 0; 
+                        transform: translate(-50%, -50%) scale(8); 
+                    }
+                }
+                @keyframes fadeOut {
+                    to { opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Embedded Login Portal Effects
+        function createEmbeddedQuantumParticles() {
+            const quantumBgEmbedded = document.getElementById('quantumBgEmbedded');
+            if (!quantumBgEmbedded) return;
+
+            const particleCount = 30;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'quantum-particle-embedded';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                quantumBgEmbedded.appendChild(particle);
+            }
+        }
+
+        // Embedded Login Form Effects
+        function initializeEmbeddedLoginEffects() {
+            const inputFields = document.querySelectorAll('.input-field-embedded');
+            
+            inputFields.forEach(field => {
+                field.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+
+                field.addEventListener('blur', function() {
+                    if (!this.value) {
+                        this.parentElement.classList.remove('focused');
+                    }
+                });
+            });
+        }
+
+        // Embedded Login Process
+        function initializeEmbeddedLoginProcess() {
+            const form = document.getElementById('authFormEmbedded');
+            const loginBtn = document.getElementById('loginBtnEmbedded');
+            const btnText = loginBtn?.querySelector('.btn-text-embedded');
+            const loadingState = loginBtn?.querySelector('.loading-state-embedded');
+            const successCheck = document.getElementById('successCheckEmbedded');
+
+            if (!form || !loginBtn) return;
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Start loading animation
+                if (btnText) btnText.style.display = 'none';
+                if (loadingState) loadingState.style.display = 'flex';
+                loginBtn.style.background = 'linear-gradient(135deg, #1e293b 0%, #334155 100%)';
+                
+                // Biometric scanning simulation
+                await simulateEmbeddedBiometricScan();
+                
+                // Success animation
+                showEmbeddedSuccessAnimation();
+                
+                // Redirect after animation
+                                                setTimeout(() => {
+                                    window.location.href = 'login.html';
+                                }, 2000);
+            });
+        }
+
+        // Embedded Biometric Scan Simulation
+        async function simulateEmbeddedBiometricScan() {
+            const scannerCircle = document.querySelector('.scanner-circle-embedded');
+            const scannerIcon = document.querySelector('.scanner-icon-embedded');
+            
+            if (scannerCircle && scannerIcon) {
+                scannerIcon.className = 'fas fa-search scanner-icon-embedded';
+                scannerCircle.style.borderColor = '#00d4ff';
+                scannerCircle.style.animationDuration = '0.5s';
+                
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                scannerIcon.className = 'fas fa-check scanner-icon-embedded';
+                scannerCircle.style.borderColor = '#00ff88';
+            }
+        }
+
+        // Embedded Success Animation
+        function showEmbeddedSuccessAnimation() {
+            const loginBtn = document.getElementById('loginBtnEmbedded');
+            const loadingState = loginBtn?.querySelector('.loading-state-embedded');
+            const successCheck = document.getElementById('successCheckEmbedded');
+            
+            if (loadingState) loadingState.style.display = 'none';
+            if (successCheck) successCheck.style.display = 'block';
+            if (loginBtn) {
+                loginBtn.style.background = 'linear-gradient(135deg, #00ff88 0%, #00d4ff 100%)';
+            }
+            
+            // Container success effect
+            const container = document.querySelector('.auth-container-embedded');
+            if (container) {
+                container.style.boxShadow = '0 25px 50px rgba(0, 255, 136, 0.3)';
+                container.style.borderColor = '#00ff88';
+            }
+        }
+
+        // Advanced 3D Hover Effects for Embedded Login
+        function initializeEmbedded3DHoverEffects() {
+            const container = document.querySelector('.embedded-login-portal');
+            
+            if (!container) return;
+            
+            container.addEventListener('mousemove', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const deltaX = (x - centerX) / centerX;
+                const deltaY = (y - centerY) / centerY;
+                
+                this.style.transform = `perspective(1000px) rotateY(${deltaX * 8}deg) rotateX(${-deltaY * 8}deg)`;
+                this.style.transition = 'transform 0.1s ease-out';
+            });
+            
+            container.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+                this.style.transition = 'transform 0.5s ease-out';
+            });
+        }
+
+        // Enhanced Input Field Effects for Embedded
+        function initializeEmbeddedFieldEffects() {
+            const inputFields = document.querySelectorAll('.input-field-embedded');
+            
+            inputFields.forEach(field => {
+                field.addEventListener('focus', function() {
+                    createEmbeddedFieldParticles(this.parentElement);
+                    createEmbeddedTypingEffect(this);
+                });
+                
+                field.addEventListener('input', function() {
+                    createEmbeddedTypingEffect(this);
+                });
+            });
+        }
+
+        // Embedded Field Particles
+        function createEmbeddedFieldParticles(container) {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.style.position = 'absolute';
+                    particle.style.width = '3px';
+                    particle.style.height = '3px';
+                    particle.style.background = '#00d4ff';
+                    particle.style.borderRadius = '50%';
+                    particle.style.pointerEvents = 'none';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = '50%';
+                    particle.style.animation = 'fieldParticleEmbedded 1s ease-out forwards';
+                    particle.style.zIndex = '20';
+                    
+                    container.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        if (container.contains(particle)) {
+                            container.removeChild(particle);
+                        }
+                    }, 1000);
+                }, i * 100);
+            }
+
+            // Add particle animation if not exists
+            if (!document.querySelector('#fieldParticleEmbeddedStyles')) {
+                const style = document.createElement('style');
+                style.id = 'fieldParticleEmbeddedStyles';
+                style.textContent = `
+                    @keyframes fieldParticleEmbedded {
+                        0% { opacity: 1; transform: translateY(0) scale(1); }
+                        100% { opacity: 0; transform: translateY(-20px) scale(0); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Embedded Typing Effect
+        function createEmbeddedTypingEffect(field) {
+            field.style.transform = 'scale(1.02)';
+            field.style.boxShadow = '0 0 25px rgba(0, 212, 255, 0.4)';
+            
+            setTimeout(() => {
+                field.style.transform = '';
+                field.style.boxShadow = '';
+            }, 150);
+        }
+
+        // Initialize all effects
+        function initializeAdvancedEffects() {
+            createHeroParticles();
+            createNeuralNetwork();
+            createMatrixRain();
+            createAIParticles();
+            createTechInnovationEffects();
+            
+            // New AI Dashboard Effects
+            createSmartDataPoints();
+            createDynamicAIMetrics();
+            createRoboticIntelligence();
+            createBusinessIntelligenceFlow();
+            createAIProcessingSimulation();
+            createEnterpriseAIVisualization();
+
+            // Embedded Login Effects
+            createEmbeddedQuantumParticles();
+            initializeEmbeddedLoginEffects();
+            initializeEmbeddedLoginProcess();
+            initializeEmbedded3DHoverEffects();
+            initializeEmbeddedFieldEffects();
+        }
+
+        // Start effects after page load
+        window.addEventListener('load', function() {
+            setTimeout(initializeAdvancedEffects, 1500);
+        });
+    </script>
+</body>
+</html>
